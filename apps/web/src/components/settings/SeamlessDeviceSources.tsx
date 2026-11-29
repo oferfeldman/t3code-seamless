@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { T, useGT } from "gt-react";
 import {
   AuthSettingsWriteScope,
   type EnvironmentId,
@@ -21,12 +22,16 @@ export function SeamlessDeviceSources(props: {
   }>;
   disabled?: boolean | undefined;
 }) {
+  const gt = useGT();
   return (
     <div className="space-y-3 border-t border-border/60 px-4 py-3">
+      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- Product name. */}
       <p className="text-sm font-medium">Seamless</p>
       <p className="text-xs text-muted-foreground">
-        Connect your Seamless hub once. Shared computers, phones, and emulators appear automatically
-        in Devices.
+        <T>
+          Connect your Seamless hub once. Shared computers, phones, and emulators appear
+          automatically in Devices.
+        </T>
       </p>
       {props.environments
         .filter((environment) => environment.state?.supportsSeamlessHosts)
@@ -40,7 +45,7 @@ export function SeamlessDeviceSources(props: {
               <p role="alert" className="mt-2 text-xs text-destructive">
                 {environment.state.hostStatuses[
                   environment.settings?.seamlessDeviceHosts[0]?.id ?? ""
-                ]?.detail ?? "Could not connect to Seamless."}
+                ]?.detail ?? gt("Could not connect to Seamless.")}
               </p>
             ) : null}
           </div>
@@ -57,6 +62,7 @@ function SeamlessConnection(props: {
   };
   disabled?: boolean | undefined;
 }) {
+  const gt = useGT();
   const { environment } = props;
   const saved = environment.settings?.seamlessDeviceHosts[0];
   const disabled =
@@ -78,12 +84,12 @@ function SeamlessConnection(props: {
         parsed.search ||
         parsed.hash
       ) {
-        setError("Enter an HTTP or HTTPS Seamless hub address.");
+        setError(gt("Enter an HTTP or HTTPS Seamless hub address."));
         return;
       }
       hubUrl = parsed.href.replace(/\/+$/, "");
     } catch {
-      setError("Enter an HTTP or HTTPS Seamless hub address.");
+      setError(gt("Enter an HTTP or HTTPS Seamless hub address."));
       return;
     }
     setBusy(true);
@@ -98,6 +104,7 @@ function SeamlessConnection(props: {
                 {
                   kind: "seamless",
                   id: saved?.id ?? "seamless",
+                  // oxlint-disable-next-line t3code/no-untranslated-copy -- Product name.
                   label: "Seamless",
                   hubUrl,
                   accessToken: token || saved?.accessToken || "",
@@ -109,7 +116,7 @@ function SeamlessConnection(props: {
       },
     });
     setBusy(false);
-    if (result._tag === "Failure") setError("Could not save the Seamless connection.");
+    if (result._tag === "Failure") setError(gt("Could not save the Seamless connection."));
     else setToken("");
   };
   return (
@@ -122,7 +129,7 @@ function SeamlessConnection(props: {
     >
       <p className="text-xs text-muted-foreground">{environment.label}</p>
       <label className="block space-y-1 text-xs">
-        Hub address
+        <T>Hub address</T>
         <Input
           type="url"
           value={url}
@@ -132,7 +139,7 @@ function SeamlessConnection(props: {
         />
       </label>
       <label className="block space-y-1 text-xs">
-        Seamless API token
+        <T>Seamless API token</T>
         <SecretInput
           value={token}
           configured={!!saved?.accessToken}
@@ -153,7 +160,7 @@ function SeamlessConnection(props: {
             disabled || busy || !url || (!token && (url !== saved?.hubUrl || !saved?.accessToken))
           }
         >
-          {saved ? "Save connection" : "Connect Seamless"}
+          {saved ? gt("Save connection") : gt("Connect Seamless")}
         </Button>
         {saved ? (
           <Button
@@ -163,7 +170,7 @@ function SeamlessConnection(props: {
             disabled={disabled || busy}
             onClick={() => void save(true)}
           >
-            Disconnect
+            <T>Disconnect</T>
           </Button>
         ) : null}
       </div>

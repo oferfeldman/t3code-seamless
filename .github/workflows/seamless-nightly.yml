@@ -31,11 +31,8 @@ jobs:
           ref: seamless-nightly
           # GitHub's per-run token cannot push upstream workflow-file changes.
           token: ${{ secrets.SEAMLESS_SYNC_TOKEN }}
+          # Merging another repository requires a complete Git object store.
           fetch-depth: 0
-          sparse-checkout: |
-            /*
-            !/.repos/
-          sparse-checkout-cone-mode: false
       - name: Merge the latest published upstream nightly
         id: sync
         uses: actions/github-script@v8
@@ -104,6 +101,10 @@ jobs:
           source .env.example
           set +a
           vp run build:desktop:bundle
+          manifest=apps/server/dist/client/.vite/manifest.json
+          if [[ -f "$manifest" ]]; then
+            cp "$manifest" apps/server/dist/client/vite-manifest.release.json
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: js-bundle
